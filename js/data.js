@@ -5,7 +5,8 @@ export const courses = [
     description: 'Nền tảng toán logic trước khi học lập trình — flowchart, số nhị phân, tập hợp, đại số logic, tổ hợp, xác suất.',
     price: 3500000,
     image: 'https://www.dunglailaptrinh.com/courses/1.jpg',
-    category: 'Khóa học'
+    category: 'Khóa học',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   },
   {
     id: 2,
@@ -13,7 +14,8 @@ export const courses = [
     description: 'Hiểu rõ Python từ terminal đến OOP — nền tảng cho AI, Data Science, Web và tự động hóa.',
     price: 1890000,
     image: 'https://www.dunglailaptrinh.com/courses/2.jpg',
-    category: 'Khóa học'
+    category: 'Khóa học',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   },
   {
     id: 3,
@@ -21,7 +23,8 @@ export const courses = [
     description: 'Xây website từ HTML, CSS, JavaScript, PHP đến MySQL — CRUD, GitHub, tên miền, hosting riêng.',
     price: 4200000,
     image: 'https://www.dunglailaptrinh.com/courses/3.jpg',
-    category: 'Khóa học'
+    category: 'Khóa học',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   },
   {
     id: 4,
@@ -29,7 +32,8 @@ export const courses = [
     description: 'Tư duy thiết kế game, thư viện Pygame — thực hành làm 3 game: Đồng hồ đếm ngược, Flappy Bird, Rắn săn mồi.',
     price: 650000,
     image: 'https://www.dunglailaptrinh.com/courses/4.webp',
-    category: 'Khóa học'
+    category: 'Khóa học',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
   }
 
   
@@ -63,9 +67,16 @@ export const blogs = [
 ];
 
 // ==========================================
-// Danh sách Người dùng
-// Mô phỏng dữ liệu user cho phần Quản lý người dùng
-// và Phân quyền Admin/User.
+// Danh sách Người dùng NỘI BỘ (nhân sự AI Training)
+// Đây là dữ liệu cho trang Quản lý người dùng (admin/users.html)
+// và phân quyền Admin/Staff khi đăng nhập vào khu vực /admin.
+//
+// LƯU Ý: đây KHÔNG phải tài khoản khách hàng/học viên của
+// website (những người đăng ký/đăng nhập ở login.html ngoài
+// thư mục admin). Tài khoản khách hàng được lưu ở một danh
+// sách riêng (xem js/customerAuth.js), vì khách hàng không có
+// quyền vào trang quản trị.
+//
 // Sau này khi có Backend, dữ liệu sẽ lấy từ Database.
 // ==========================================
 
@@ -90,7 +101,7 @@ export const users = [
     id: 3,
     name: "Đình Huy",
     email: "dh@aitraining.vn",
-    role: "User",
+    role: "Staff",
     status: "active",
     createdAt: "15/03/2026"
   },
@@ -98,7 +109,7 @@ export const users = [
     id: 4,
     name: "Minh Hằng",
     email: "mh@aitraining.vn",
-    role: "User",
+    role: "Staff",
     status: "locked",
     createdAt: "20/05/2026"
   }

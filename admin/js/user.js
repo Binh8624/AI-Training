@@ -62,7 +62,7 @@ function statusBadge(status) {
 function roleBadge(role) {
     return role === "Admin"
         ? `<span class="badge bg-primary">Admin</span>`
-        : `<span class="badge bg-secondary">User</span>`;
+        : `<span class="badge bg-secondary">Staff</span>`;
 }
 
 function renderRow(user) {
@@ -108,7 +108,7 @@ function generateId() {
 function clearForm() {
     txtName.value = "";
     txtEmail.value = "";
-    selectRole.value = "User";
+    selectRole.value = "Staff";
     selectStatus.value = "active";
 }
 

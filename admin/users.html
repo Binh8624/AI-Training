@@ -31,6 +31,25 @@
 
         <ul class="menu">
 
+            <!--
+              Nút quay về trang chủ website (public site), để nhân sự
+              không phải sửa URL bằng tay khi cần rời khỏi khu vực /admin.
+              Dùng "../index.html" vì các trang admin nằm trong thư mục
+              con /admin, cần lùi ra 1 cấp mới tới index.html gốc.
+            -->
+            <li>
+
+                <a href="../index.html" target="_blank" rel="noopener">
+
+                    <i class="bi bi-house-door"></i>
+
+                    Về trang chủ
+
+                </a>
+
+            </li>
+
+
             <li>
                 <a href="dashboard.html">
                     <i class="bi bi-speedometer2"></i>
@@ -52,10 +71,24 @@
                 </a>
             </li>
 
+            <li>
+                <a href="orders.html">
+                    <i class="bi bi-receipt"></i>
+                    Đơn hàng
+                </a>
+            </li>
+
             <li class="active" data-admin-only>
                 <a href="users.html">
+                    <i class="bi bi-person-badge"></i>
+                    Nhân sự (Admin/Staff)
+                </a>
+            </li>
+
+            <li>
+                <a href="customers.html">
                     <i class="bi bi-people"></i>
-                    Người dùng
+                    Khách hàng
                 </a>
             </li>
 
@@ -99,7 +132,7 @@
 
             <div>
                 <h1>Quản lý người dùng</h1>
-                <p>Danh sách tài khoản và phân quyền Admin/User</p>
+                <p>Tài khoản nội bộ &amp; phân quyền Admin/Staff</p>
             </div>
 
             <div class="topbar-right">
@@ -196,7 +229,17 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Vai trò</label>
                         <select id="role" class="form-control">
-                            <option value="User">User</option>
+                            <!--
+                              Lưu ý: Trang "Quản lý người dùng" này quản lý
+                              TÀI KHOẢN NỘI BỘ (nhân sự AI Training), không
+                              phải tài khoản khách hàng/học viên của website.
+                              Vì vậy 2 vai trò ở đây khớp với ADMIN_PANEL_ROLES
+                              trong admin/js/auth.js: "Admin" (toàn quyền) và
+                              "Staff" (quyền hạn chế). Tài khoản khách hàng
+                              đăng ký ở website (login.html/register.html
+                              ngoài thư mục admin) là một hệ khác, lưu riêng.
+                            -->
+                            <option value="Staff">Staff</option>
                             <option value="Admin">Admin</option>
                         </select>
                     </div>

@@ -1,5 +1,6 @@
 import { courses as defaultCourses } from './data.js';
 import { createProductCardHTML } from './components.js';
+import { addToCart, updateCartBadge } from './shop-ui.js';
 
 const STORAGE_KEY = 'ai_training_courses';
 
@@ -34,24 +35,77 @@ function loadCourses() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const productContainer = document.getElementById('product-grid');
+  const emptyState = document.getElementById('product-empty');
+  const searchInput = document.getElementById('course-search');
   const courses = loadCourses();
 
-  if (productContainer) {
-    productContainer.innerHTML = courses.map(course => createProductCardHTML(course)).join('');
+  /*
+   * renderCourses(list)
+   * ---------------------------------------------------------
+   * Vẽ lại lưới khóa học từ 1 mảng courses cho trước.
+   * Tách thành hàm riêng để vừa dùng lúc load trang, vừa dùng
+   * lại mỗi khi người dùng gõ vào ô tìm kiếm.
+   */
+  function renderCourses(list) {
+    if (!productContainer) return;
+
+    if (list.length === 0) {
+      productContainer.innerHTML = '';
+      if (emptyState) emptyState.classList.remove('hidden');
+      return;
+    }
+
+    if (emptyState) emptyState.classList.add('hidden');
+    productContainer.innerHTML = list.map(course => createProductCardHTML(course)).join('');
 
     if (window.lucide) {
       window.lucide.createIcons();
     }
+  }
+
+  /*
+   * filterCourses(keyword)
+   * ---------------------------------------------------------
+   * Tìm kiếm khóa học theo tên (title), mô tả (description) và
+   * danh mục (category) — không phân biệt hoa/thường, so khớp
+   * kiểu "includes" nên không cần gõ trùng khớp tuyệt đối.
+   */
+  function filterCourses(keyword) {
+    const kw = keyword.trim().toLowerCase();
+
+    if (kw === '') return courses;
+
+    return courses.filter((course) => {
+      return (
+        course.title.toLowerCase().includes(kw) ||
+        course.description.toLowerCase().includes(kw) ||
+        course.category.toLowerCase().includes(kw)
+      );
+    });
+  }
+
+  if (productContainer) {
+    renderCourses(courses);
 
     productContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('.btn-add-cart');
       if (btn) {
         const courseId = btn.getAttribute('data-id');
-        const selectedCourse = courses.find(c => c.id == courseId);
-        if (selectedCourse) {
-          alert(`Đã thêm "${selectedCourse.title}" vào giỏ hàng!`);
-        }
+        addToCart(courseId);
       }
     });
   }
+
+  // Lọc lại danh sách mỗi khi người dùng gõ vào ô tìm kiếm.
+  // Dùng sự kiện "input" (không phải "keyup") để bắt được cả
+  // paste/xóa bằng chuột, gõ tới đâu lọc tới đó.
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const filtered = filterCourses(searchInput.value);
+      renderCourses(filtered);
+    });
+  }
+
+  // Cập nhật số trên icon giỏ hàng theo đúng khách đang đăng nhập
+  updateCartBadge();
 });

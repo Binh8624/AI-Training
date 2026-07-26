@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
@@ -20,22 +21,100 @@
       <nav class="flex items-center gap-4 text-sm text-slate-600">
         <a href="index.html" class="hover:text-indigo-600">Trang Chủ</a>
         <a href="index.html#featured" class="hover:text-indigo-600">Khóa học</a>
+        <a href="blog.html" class="hover:text-indigo-600">Blog</a>
+        <a href="my-courses.html" class="hover:text-indigo-600">Khóa học của tôi</a>
+        <a href="cart.html" class="relative hover:text-indigo-600">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+        </a>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-16">
-    <div class="bg-white rounded-3xl shadow-lg p-10 text-center">
-      <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chi tiết khóa học</h1>
-      <p class="max-w-2xl mx-auto text-slate-500 mb-8">Tính năng chi tiết khóa học sẽ được cập nhật sớm. Hiện tại bạn có thể trở về trang chủ và tìm khóa học phù hợp.</p>
-      <a href="index.html" class="inline-flex items-center justify-center rounded-full bg-indigo-600 text-white px-6 py-3 text-sm font-semibold shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 transition-all">
-        Quay về trang chủ
-      </a>
-    </div>
+  <main id="detail-content" class="max-w-5xl mx-auto px-4 py-12">
+    <!-- JavaScript render -->
   </main>
 
   <footer class="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
     &copy; 2026 AI Training. All rights reserved.
   </footer>
+
+  <script type="module">
+    import { courses } from "./js/data.js";
+    import { formatPrice } from "./js/components.js";
+    import { getCurrentCustomer } from "./js/customerAuth.js";
+    import { isPurchased } from "./js/shop.js";
+    import { addToCart } from "./js/shop-ui.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const courseId = Number(params.get("id"));
+    const course = courses.find((c) => c.id === courseId);
+
+    const container = document.getElementById("detail-content");
+
+    if (!course) {
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-lg p-10 text-center">
+          <p class="text-slate-500 mb-6">Không tìm thấy khóa học này.</p>
+          <a href="index.html" class="text-indigo-600 font-semibold hover:underline">← Về trang chủ</a>
+        </div>
+      `;
+    } else {
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const customer = getCurrentCustomer();
+      const owned = customer ? isPurchased(customer.id, course.id) : false;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+          <img src="${course.image}" alt="${course.title}" class="w-full aspect-video object-cover rounded-2xl" />
+
+          <div>
+            <span class="inline-flex items-center bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+              ${course.category}
+            </span>
+
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-4">${course.title}</h1>
+
+            <p class="text-slate-600 leading-relaxed mb-6">${course.description}</p>
+
+            <div class="flex items-baseline gap-2 mb-8">
+              <span class="text-3xl font-extrabold text-slate-900">${formatPrice(course.price)}</span>
+            </div>
+
+            ${
+              owned
+                ? `
+                  <a href="video.html?id=${course.id}"
+                    class="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-3 rounded-full text-sm font-semibold shadow-lg shadow-emerald-600/20 transition-all">
+                    <i data-lucide="play-circle" class="w-4 h-4"></i>
+                    Bạn đã sở hữu — Xem video ngay
+                  </a>
+                `
+                : `
+                  <button id="btnBuy"
+                    class="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-full text-sm font-semibold shadow-lg shadow-indigo-600/20 transition-all">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    Thêm vào giỏ hàng
+                  </button>
+                `
+            }
+          </div>
+
+        </div>
+      `;
+
+      if (window.lucide) window.lucide.createIcons();
+
+      const btnBuy = document.getElementById("btnBuy");
+      if (btnBuy) {
+        btnBuy.addEventListener("click", () => {
+          addToCart(course.id);
+        });
+      }
+    }
+  </script>
 </body>
 </html>

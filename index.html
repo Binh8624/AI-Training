@@ -31,19 +31,44 @@
       <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
         <a href="index.html" class="text-indigo-600 font-semibold transition-colors">Trang Chủ</a>
         <a href="#featured" class="text-slate-600 hover:text-indigo-600 transition-colors">Sản Phẩm</a>
+        <a href="blog.html" class="text-slate-600 hover:text-indigo-600 transition-colors">Blog</a>
+        <a href="my-courses.html" data-auth-only class="hidden text-slate-600 hover:text-indigo-600 transition-colors">Khóa học của tôi</a>
       </div>
 
-      <div class="flex items-center space-x-4">
-        <a href="admin/login.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Đăng Nhập</a>
-        <a href="#featured" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-sm hover:shadow transition-all">Đăng Ký</a>
+      <div class="flex items-center space-x-3 md:space-x-4">
+
+        <!-- Chưa đăng nhập: hiện nút Đăng Nhập / Đăng Ký -->
+        <a href="login.html" data-guest-only class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Đăng Nhập</a>
+        <a href="register.html" data-guest-only class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-sm hover:shadow transition-all">Đăng Ký</a>
+
+        <!-- Đã đăng nhập: hiện tên khách hàng + nút Đăng Xuất -->
+        <div data-auth-only class="hidden items-center space-x-3 text-sm">
+          <span class="text-slate-600">
+            Xin chào, <strong data-customer-name class="text-slate-900"></strong>
+          </span>
+          <a href="#" data-logout-customer class="font-medium text-slate-600 hover:text-indigo-600 transition-colors">Đăng Xuất</a>
+        </div>
 
         <a href="cart.html" class="relative p-2 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-all">
           <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-          <span class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
-            2
+          <span data-cart-badge class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+            0
           </span>
         </a>
+
+        <!-- Nút hamburger: chỉ hiện trên mobile (ẩn từ md trở lên) -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-all">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
+    </div>
+
+    <!-- Menu mobile: ẩn mặc định, JS toggle class "hidden" khi bấm hamburger -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto px-2 pt-3 pb-1 flex flex-col space-y-1 text-sm font-medium">
+      <a href="index.html" class="px-3 py-2 rounded-lg text-indigo-600 font-semibold">Trang Chủ</a>
+      <a href="#featured" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Sản Phẩm</a>
+      <a href="blog.html" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Blog</a>
+      <a href="my-courses.html" data-auth-only class="hidden px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Khóa học của tôi</a>
     </div>
   </nav>
 
@@ -74,18 +99,35 @@
     </section>
 
     <section id="featured" class="max-w-7xl mx-auto px-4 space-y-6">
-      <div class="flex items-end justify-between">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
           <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Khóa học nổi bật</h2>
           <p class="text-sm text-slate-500 mt-1">Những khóa học được học viên đánh giá cao nhất</p>
         </div>
-        <a href="#" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700 flex items-center space-x-1 group">
-          <span>Xem tất cả</span>
-          <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"></i>
-        </a>
+
+        <!--
+          Ô tìm kiếm khóa học.
+          Logic lọc nằm ở js/main.js (hàm filterCourses), lọc theo
+          title/description/category của từng khóa học, không phân
+          biệt hoa thường, gõ tới đâu lọc tới đó (sự kiện "input").
+        -->
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input
+            id="course-search"
+            type="text"
+            placeholder="Tìm kiếm khóa học..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400"
+          />
+        </div>
       </div>
 
       <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+      <!-- Hiện khi tìm kiếm không ra kết quả nào -->
+      <div id="product-empty" class="hidden text-center py-16 text-slate-500 text-sm">
+        Không tìm thấy khóa học phù hợp với từ khóa của bạn.
+      </div>
     </section>
   </main>
 
@@ -129,6 +171,20 @@
       &copy; 2026 AI Training. All rights reserved. Designed for FPL Web Course.
     </div>
   </footer>
+
+  <script type="module">
+    import { renderAuthState } from "./js/customerAuth.js";
+    renderAuthState();
+
+    // Toggle menu mobile khi bấm nút hamburger
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+    }
+  </script>
 
   <script type="module" src="./js/main.js"></script>
 </body>
