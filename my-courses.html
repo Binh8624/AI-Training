@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khóa học của tôi - AI Training</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-indigo-600">AI Training</a>
+      <nav class="flex items-center gap-4 text-sm text-slate-600">
+        <a href="index.html" class="hover:text-indigo-600">Trang Chủ</a>
+        <a href="index.html#featured" class="hover:text-indigo-600">Khóa học</a>
+        <a href="blog.html" class="hover:text-indigo-600">Blog</a>
+        <a href="my-courses.html" class="text-indigo-600 font-semibold">Khóa học của tôi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-16">
+
+    <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-8">Khóa học của tôi</h1>
+
+    <!-- Chưa đăng nhập -->
+    <div id="guest-state" class="hidden bg-white rounded-3xl shadow-lg p-10 text-center">
+      <h2 class="text-xl font-bold text-slate-900 mb-3">Vui lòng đăng nhập</h2>
+      <p class="text-slate-500 mb-6">Đăng nhập để xem các khóa học bạn đã mua.</p>
+      <a href="login.html" class="inline-flex items-center justify-center rounded-full bg-indigo-600 text-white px-6 py-3 text-sm font-semibold shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 transition-all">
+        Đăng nhập ngay
+      </a>
+    </div>
+
+    <!-- Chưa mua khóa học nào -->
+    <div id="empty-state" class="hidden bg-white rounded-3xl shadow-lg p-10 text-center">
+      <h2 class="text-xl font-bold text-slate-900 mb-3">Bạn chưa sở hữu khóa học nào</h2>
+      <p class="text-slate-500 mb-6">Khám phá các khóa học và bắt đầu học ngay hôm nay.</p>
+      <a href="index.html" class="inline-flex items-center justify-center rounded-full bg-indigo-600 text-white px-6 py-3 text-sm font-semibold shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 transition-all">
+        Khám phá khóa học
+      </a>
+    </div>
+
+    <!-- Danh sách khóa học đã mua -->
+    <div id="course-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+  </main>
+
+  <footer class="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
+    &copy; 2026 AI Training. All rights reserved.
+  </footer>
+
+  <script type="module">
+    import { getCurrentCustomer } from "./js/customerAuth.js";
+    import { getPurchasedCourses } from "./js/shop.js";
+
+    const guestState = document.getElementById("guest-state");
+    const emptyState = document.getElementById("empty-state");
+    const grid = document.getElementById("course-grid");
+
+    const customer = getCurrentCustomer();
+
+    if (!customer) {
+      guestState.classList.remove("hidden");
+    } else {
+      const purchased = getPurchasedCourses(customer.id);
+
+      if (purchased.length === 0) {
+        emptyState.classList.remove("hidden");
+      } else {
+        grid.classList.remove("hidden");
+        grid.innerHTML = purchased.map((course) => `
+          <div class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm flex flex-col">
+            <div class="aspect-video overflow-hidden bg-slate-100">
+              <img src="${course.image}" alt="${course.title}" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 flex flex-col flex-grow">
+              <h3 class="font-bold text-slate-800 text-base mb-2 line-clamp-2">${course.title}</h3>
+              <p class="text-xs text-slate-500 line-clamp-2 mb-4 flex-grow">${course.description}</p>
+              <a href="video.html?id=${course.id}"
+                class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold py-2.5 rounded-xl transition-all">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                Xem video
+              </a>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>

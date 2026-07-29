@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog - AI Training</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-indigo-600">AI Training</a>
+      <nav class="flex items-center gap-4 text-sm text-slate-600">
+        <a href="index.html" class="hover:text-indigo-600">Trang Chủ</a>
+        <a href="index.html#featured" class="hover:text-indigo-600">Khóa học</a>
+        <a href="my-courses.html" class="hover:text-indigo-600">Khóa học của tôi</a>
+        <a href="cart.html" class="hover:text-indigo-600">Giỏ hàng</a>
+        <a href="blog.html" class="text-indigo-600 font-semibold">Blog</a>
+        <a href="blog-editor.html" data-auth-only class="hidden bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-semibold">Viết blog</a>
+        <a href="login.html" data-guest-only class="hover:text-indigo-600">Đăng nhập</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-6xl mx-auto px-4 py-12 w-full">
+    <div class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900">Blog AI Training</h1>
+        <p class="text-slate-500 mt-2">Kiến thức và tin tức mới nhất về AI</p>
+      </div>
+      <div class="w-full md:w-72">
+        <input id="searchInput" type="text" placeholder="Tìm bài viết theo tiêu đề, tác giả..."
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400" />
+      </div>
+    </div>
+
+    <!-- Bài viết của tôi đang chờ Admin duyệt (chỉ hiện khi đã đăng nhập và có bài chờ duyệt) -->
+    <div id="pending-section" class="hidden mb-10 bg-amber-50 border border-amber-200 rounded-2xl p-5">
+      <h2 class="text-sm font-bold text-amber-800 mb-3">Bài viết của bạn đang chờ duyệt</h2>
+      <div id="pending-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <div id="blog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- JavaScript render -->
+    </div>
+
+    <p id="empty-state" class="hidden text-center text-slate-400 text-sm py-16">Không tìm thấy bài viết phù hợp.</p>
+  </main>
+
+  <footer class="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
+    &copy; 2026 AI Training. All rights reserved.
+  </footer>
+
+  <script type="module">
+    import { getPublicBlogs, getBlogsByAuthor, searchBlogs } from "./js/blogStore.js";
+    import { getCurrentCustomer, renderAuthState } from "./js/customerAuth.js";
+
+    /*
+     * Trang Blog công khai đọc từ blogStore.js (LocalStorage dùng
+     * chung với Admin) thay vì mảng tĩnh js/data.js — nhờ vậy bài
+     * Admin vừa thêm ở admin/blogs.html hiện ra ngay ở đây.
+     *
+     * Chỉ hiển thị bài đã được duyệt (status "approved"):
+     *   - Bài do Admin đăng -> tự động approved.
+     *   - Bài do khách hàng đăng ở blog-editor.html -> "pending",
+     *     chờ Admin duyệt ở admin/blogs.html mới lên trang này.
+     *     Khách vẫn thấy bài "chờ duyệt" của chính mình ở khung
+     *     riêng bên trên.
+     */
+    const grid = document.getElementById("blog-grid");
+    const emptyState = document.getElementById("empty-state");
+    const searchInput = document.getElementById("searchInput");
+    const pendingSection = document.getElementById("pending-section");
+    const pendingGrid = document.getElementById("pending-grid");
+
+    function cardHTML(blog) {
+      return `
+        <a href="blog-detail.html?id=${blog.id}" class="group bg-white rounded-2xl overflow-hidden border border-slate-100 hover:border-indigo-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <div class="aspect-video overflow-hidden bg-slate-100">
+            <img src="${blog.image}" alt="${blog.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+          <div class="p-5 flex flex-col flex-grow">
+            <h2 class="font-bold text-slate-800 text-base mb-2 group-hover:text-indigo-600 transition-colors line-clamp-2">
+              ${blog.title}
+            </h2>
+            <p class="text-xs text-slate-500 line-clamp-2 flex-grow">${blog.content}</p>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-50 text-xs text-slate-400">
+              <span>${blog.author}</span>
+              <span>${blog.createdAt}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderGrid(list) {
+      grid.innerHTML = list.map(cardHTML).join("");
+      emptyState.classList.toggle("hidden", list.length > 0);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderPending() {
+      const customer = getCurrentCustomer();
+      if (!customer) {
+        pendingSection.classList.add("hidden");
+        return;
+      }
+
+      const pending = getBlogsByAuthor(customer.id).filter((b) => b.status === "pending");
+      if (pending.length === 0) {
+        pendingSection.classList.add("hidden");
+        return;
+      }
+
+      pendingSection.classList.remove("hidden");
+      pendingGrid.innerHTML = pending.map((blog) => `
+        <div class="bg-white rounded-xl border border-amber-200 p-4">
+          <h3 class="font-semibold text-sm text-slate-800 line-clamp-1">${blog.title}</h3>
+          <p class="text-xs text-slate-500 line-clamp-2 mt-1">${blog.content}</p>
+          <span class="inline-block mt-2 text-[11px] font-semibold text-amber-700">Chờ duyệt</span>
+        </div>
+      `).join("");
+    }
+
+    const allPublic = getPublicBlogs();
+    renderGrid(allPublic);
+    renderPending();
+    renderAuthState();
+
+    searchInput.addEventListener("input", () => {
+      renderGrid(searchBlogs(allPublic, searchInput.value));
+    });
+  </script>
+
+</body>
+</html>

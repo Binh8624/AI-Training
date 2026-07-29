@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết bài viết - AI Training</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-indigo-600">AI Training</a>
+      <nav class="flex items-center gap-4 text-sm text-slate-600">
+        <a href="index.html" class="hover:text-indigo-600">Trang Chủ</a>
+        <a href="blog.html" class="hover:text-indigo-600">Blog</a>
+        <a href="my-courses.html" class="hover:text-indigo-600">Khóa học của tôi</a>
+        <a href="cart.html" class="hover:text-indigo-600">Giỏ hàng</a>
+        <a href="blog-editor.html" data-auth-only class="hidden bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-semibold">Viết blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-3xl mx-auto px-4 py-12 w-full">
+
+    <!-- Nội dung bài viết: render bằng JS vào #blog-content -->
+    <article id="blog-content"></article>
+
+    <!-- BÌNH LUẬN -->
+    <section id="comment-section" class="mt-14 pt-10 border-t border-slate-200">
+      <h2 class="text-xl font-extrabold text-slate-900 mb-6">
+        Bình luận (<span id="comment-count">0</span>)
+      </h2>
+
+      <!-- Danh sách bình luận đã được Admin duyệt -->
+      <div id="comment-list" class="space-y-5 mb-10"></div>
+
+      <!-- Form gửi bình luận: chỉ hiện khi khách ĐÃ đăng nhập -->
+      <div data-auth-only class="hidden bg-white rounded-2xl border border-slate-100 p-5">
+        <h3 class="font-semibold text-sm text-slate-800 mb-3">Viết bình luận</h3>
+        <form id="commentForm" class="space-y-3">
+          <textarea id="commentContent" rows="3" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400"
+            placeholder="Chia sẻ suy nghĩ của bạn..."></textarea>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all">
+            Gửi bình luận
+          </button>
+          <p class="text-[11px] text-slate-400">
+            Bình luận của bạn sẽ hiển thị công khai sau khi được Admin duyệt.
+          </p>
+        </form>
+      </div>
+
+      <!-- Chưa đăng nhập: mời đăng nhập trước khi bình luận -->
+      <div data-guest-only class="bg-slate-100 rounded-2xl p-5 text-sm text-slate-600">
+        Vui lòng
+        <a href="login.html" class="text-indigo-600 font-semibold hover:underline">đăng nhập</a>
+        để gửi bình luận.
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 py-8 text-center text-xs text-slate-500 mt-auto">
+    &copy; 2026 AI Training. All rights reserved.
+  </footer>
+
+  <script type="module">
+    import { getBlogById } from "./js/blogStore.js";
+    import { getApprovedComments, addComment } from "./js/blogComments.js";
+    import { getCurrentCustomer, renderAuthState } from "./js/customerAuth.js";
+
+    // Lấy id bài viết từ query string ?id=...
+    const params = new URLSearchParams(window.location.search);
+    const blogId = Number(params.get("id"));
+    const blog = getBlogById(blogId);
+    const customer = getCurrentCustomer();
+
+    const contentEl = document.getElementById("blog-content");
+    const listEl = document.getElementById("comment-list");
+    const countEl = document.getElementById("comment-count");
+
+    // Bài "pending" chỉ chính chủ (khách hàng đã đăng) mới xem được,
+    // để có thể xem trước bài của mình trong lúc chờ Admin duyệt.
+    // Người khác/khách vãng lai không thấy bài chưa duyệt.
+    const isOwner = blog && customer && blog.authorId === customer.id;
+    const canView = blog && (blog.status === "approved" || isOwner);
+
+    if (!canView) {
+      contentEl.innerHTML = `
+        <p class="text-slate-500">Không tìm thấy bài viết này.</p>
+        <a href="blog.html" class="text-indigo-600 text-sm font-semibold hover:underline">← Quay lại Blog</a>
+      `;
+      document.getElementById("comment-section").classList.add("hidden");
+    } else {
+      const pendingBadge = blog.status === "pending"
+        ? `<span class="inline-block mb-4 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-3 py-1">Bài viết đang chờ Admin duyệt — chỉ mình bạn thấy được lúc này</span>`
+        : "";
+
+      contentEl.innerHTML = `
+        <img src="${blog.image}" alt="${blog.title}" class="w-full aspect-video object-cover rounded-2xl mb-6" />
+        ${pendingBadge}
+        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">${blog.title}</h1>
+        <div class="flex items-center gap-3 text-xs text-slate-400 mb-6">
+          <span>${blog.author}</span>
+          <span>•</span>
+          <span>${blog.createdAt}</span>
+        </div>
+        <p class="text-slate-700 leading-relaxed">${blog.content}</p>
+      `;
+
+      renderComments();
+    }
+
+    /*
+     * renderComments()
+     * Vẽ lại danh sách bình luận ĐÃ DUYỆT của bài viết hiện tại.
+     * Gọi lại hàm này sau khi gửi bình luận mới để cập nhật số đếm
+     * (dù bình luận mới chưa hiện ngay vì còn chờ duyệt).
+     */
+    function renderComments() {
+      const approved = getApprovedComments(blogId);
+      countEl.textContent = approved.length;
+
+      if (approved.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-400">Chưa có bình luận nào. Hãy là người đầu tiên!</p>`;
+        return;
+      }
+
+      listEl.innerHTML = approved.map((c) => `
+        <div class="flex gap-3">
+          <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold flex-shrink-0">
+            ${c.author.charAt(0).toUpperCase()}
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-100 px-4 py-3 flex-grow">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-semibold text-slate-800">${c.author}</span>
+              <span class="text-[11px] text-slate-400">${c.createdAt}</span>
+            </div>
+            <p class="text-sm text-slate-600">${c.content}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Hiện/ẩn nút Đăng Nhập vs form bình luận theo trạng thái đăng nhập
+    renderAuthState();
+
+    const form = document.getElementById("commentForm");
+    if (form && canView) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const customer = getCurrentCustomer();
+        if (!customer) {
+          // Phòng hờ: nếu vì lý do gì đó form vẫn lộ ra dù chưa đăng nhập
+          window.location.href = "login.html";
+          return;
+        }
+
+        const textarea = document.getElementById("commentContent");
+        const content = textarea.value.trim();
+        if (!content) return;
+
+        addComment({
+          blogId,
+          blogTitle: blog.title,
+          author: customer.name,
+          content
+        });
+
+        textarea.value = "";
+        renderComments();
+        alert("Cảm ơn bạn! Bình luận đã được gửi và đang chờ Admin duyệt.");
+      });
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+
+</body>
+</html>
