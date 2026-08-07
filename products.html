@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Training - Tất cả khóa học</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
+    .glass-effect { background: rgba(255,255,255,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <nav class="sticky top-0 z-50 glass-effect border-b border-slate-200/80 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-2 text-xl font-bold tracking-tight text-indigo-600 hover:opacity-90 transition-opacity">
+        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+        <span>AI Training</span>
+      </a>
+
+      <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+        <a href="index.html" class="text-slate-600 hover:text-indigo-600 transition-colors">Trang Chủ</a>
+        <a href="products.html" class="text-indigo-600 font-semibold transition-colors">Sản Phẩm</a>
+        <a href="blog.html" class="text-slate-600 hover:text-indigo-600 transition-colors">Blog</a>
+        <a href="my-courses.html" data-auth-only class="hidden text-slate-600 hover:text-indigo-600 transition-colors">Khóa học của tôi</a>
+      </div>
+
+      <div class="flex items-center space-x-3 md:space-x-4">
+        <a href="login.html" data-guest-only class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Đăng Nhập</a>
+        <a href="register.html" data-guest-only class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-sm hover:shadow transition-all">Đăng Ký</a>
+
+        <div data-auth-only class="hidden items-center space-x-3 text-sm">
+          <span class="text-slate-600">Xin chào, <strong data-customer-name class="text-slate-900"></strong></span>
+          <a href="#" data-logout-customer class="font-medium text-slate-600 hover:text-indigo-600 transition-colors">Đăng Xuất</a>
+        </div>
+
+        <a href="cart.html" class="relative p-2 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-all">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span data-cart-badge class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">0</span>
+        </a>
+
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-all">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto px-2 pt-3 pb-1 flex flex-col space-y-1 text-sm font-medium">
+      <a href="index.html" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Trang Chủ</a>
+      <a href="products.html" class="px-3 py-2 rounded-lg text-indigo-600 font-semibold">Sản Phẩm</a>
+      <a href="blog.html" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Blog</a>
+      <a href="my-courses.html" data-auth-only class="hidden px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Khóa học của tôi</a>
+    </div>
+  </nav>
+
+  <main class="flex-grow space-y-12 pb-16">
+    <section class="max-w-7xl mx-auto px-4 py-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-extrabold">Tất cả khóa học</h1>
+          <p class="text-sm text-slate-500 mt-1">Khám phá toàn bộ khóa học hiện có trên AI Training.</p>
+        </div>
+        <div class="w-64">
+          <input id="course-search" type="text" placeholder="Tìm kiếm khóa học..." class="w-full pl-3 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400" />
+        </div>
+        <div class="ml-4">
+          <select id="sort-select" class="rounded-xl border border-slate-200 py-2 px-3 text-sm">
+            <option value="">Sắp xếp</option>
+            <option value="price_asc">Giá: Tăng dần</option>
+            <option value="price_desc">Giá: Giảm dần</option>
+            <option value="popularity_desc">Độ phổ biến: Cao → Thấp</option>
+            <option value="popularity_asc">Độ phổ biến: Thấp → Cao</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6"></div>
+      <div id="product-empty" class="hidden text-center py-16 text-slate-500 text-sm">Không tìm thấy khóa học phù hợp với từ khóa của bạn.</div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-sm border-t border-slate-800 py-12 px-4 mt-auto">
+    <div class="max-w-7xl mx-auto border-t border-slate-800 mt-8 pt-6 text-center text-xs">&copy; 2026 AI Training. All rights reserved.</div>
+  </footer>
+
+  <script type="module">
+    import { renderAuthState } from "./js/customerAuth.js";
+    renderAuthState();
+
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+    }
+  </script>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

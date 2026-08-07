@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem video - AI Training</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-white">
+  <header class="border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-white">AI Training</a>
+      <a href="my-courses.html" class="text-sm text-slate-300 hover:text-white">← Khóa học của tôi</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-10">
+
+    <!--
+      Trang này CHỈ hiển thị video nếu:
+        1) Khách đã đăng nhập (getCurrentCustomer)
+        2) Khách đã mua ĐÚNG khóa học này (isPurchased)
+      Đây là kiểm tra phía Frontend — chỉ để demo/UX. Khi có
+      Backend thật, link video KHÔNG được để public/đoán được
+      (vd: link Youtube unlisted vẫn xem được nếu ai đó có link),
+      mà phải phục vụ qua API có xác thực (ký URL có hạn dùng,
+      token, hoặc stream có kiểm tra quyền ở server) để tránh
+      khách chia sẻ link cho người chưa mua.
+    -->
+    <div id="denied-state" class="hidden bg-white/5 rounded-3xl p-10 text-center">
+      <p id="denied-message" class="text-slate-300 mb-6"></p>
+      <a href="my-courses.html" class="inline-flex items-center justify-center rounded-full bg-indigo-600 text-white px-6 py-3 text-sm font-semibold hover:bg-indigo-500 transition-all">
+        Quay lại
+      </a>
+    </div>
+
+    <div id="video-state" class="hidden">
+      <div class="aspect-video rounded-2xl overflow-hidden bg-black mb-6">
+        <video id="video-player" controls class="w-full h-full" src=""></video>
+      </div>
+      <h1 id="video-title" class="text-2xl font-extrabold mb-2"></h1>
+      <p id="video-desc" class="text-slate-400 text-sm"></p>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import { courses } from "./js/data.js";
+    import { getCurrentCustomer } from "./js/customerAuth.js";
+    import { isPurchased } from "./js/shop.js";
+
+    const deniedState = document.getElementById("denied-state");
+    const deniedMessage = document.getElementById("denied-message");
+    const videoState = document.getElementById("video-state");
+
+    function deny(message) {
+      deniedMessage.textContent = message;
+      deniedState.classList.remove("hidden");
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const courseId = Number(params.get("id"));
+    const course = courses.find((c) => c.id === courseId);
+    const customer = getCurrentCustomer();
+
+    if (!course) {
+      deny("Không tìm thấy khóa học này.");
+    } else if (!customer) {
+      deny("Bạn cần đăng nhập để xem video.");
+    } else if (!isPurchased(customer.id, courseId)) {
+      deny("Bạn chưa mua khóa học này nên không thể xem video.");
+    } else {
+      videoState.classList.remove("hidden");
+      document.getElementById("video-player").src = course.videoUrl;
+      document.getElementById("video-title").textContent = course.title;
+      document.getElementById("video-desc").textContent = course.description;
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
