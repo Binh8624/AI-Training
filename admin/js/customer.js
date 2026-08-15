@@ -18,7 +18,7 @@
  * (xem admin/js/auth.js và database/README.md).
  *****************************************************************/
 
-import { getCustomers, saveCustomers } from "../../js/customerAuth.js";
+import { getCustomers, setCustomerStatus, deleteCustomer as removeCustomer } from "../../js/customerAuth.js";
 
 const customerTableBody = document.getElementById("customerTableBody");
 const txtSearch = document.getElementById("txtSearch");
@@ -111,24 +111,19 @@ function toggleStatus(id) {
     if (!customer) return;
 
     const current = customer.status || "active";
-    customer.status = current === "active" ? "locked" : "active";
-
-    saveCustomers(customers);
+    const next = current === "active" ? "locked" : "active";
+    // Dùng API customerAuth để không làm mất password khi lưu
+    setCustomerStatus(id, next);
     refresh();
 }
 
 function deleteCustomer(id) {
-    const customers = getCustomers();
-    const index = customers.findIndex((c) => c.id === id);
-    if (index === -1) return;
-
     const confirmDelete = confirm(
         "Bạn có chắc muốn xóa tài khoản khách hàng này? Hành động không thể hoàn tác."
     );
     if (!confirmDelete) return;
 
-    customers.splice(index, 1);
-    saveCustomers(customers);
+    removeCustomer(id);
     refresh();
 }
 

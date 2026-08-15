@@ -42,10 +42,12 @@
       <!-- Danh sách bình luận đã được Admin duyệt -->
       <div id="comment-list" class="space-y-5 mb-10"></div>
 
-      <!-- Form gửi bình luận: chỉ hiện khi khách ĐÃ đăng nhập -->
-      <div data-auth-only class="hidden bg-white rounded-2xl border border-slate-100 p-5">
+      <!-- Form gửi bình luận — ai cũng viết được (guest nhập tên, user lấy tên session) -->
+      <div class="bg-white rounded-2xl border border-slate-100 p-5">
         <h3 class="font-semibold text-sm text-slate-800 mb-3">Viết bình luận</h3>
         <form id="commentForm" class="space-y-3">
+          <input type="text" id="commentAuthor" placeholder="Tên của bạn"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400" />
           <textarea id="commentContent" rows="3" required
             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400"
             placeholder="Chia sẻ suy nghĩ của bạn..."></textarea>
@@ -53,16 +55,9 @@
             Gửi bình luận
           </button>
           <p class="text-[11px] text-slate-400">
-            Bình luận của bạn sẽ hiển thị công khai sau khi được Admin duyệt.
+            Bình luận sẽ hiển thị ngay trên trang (demo). Admin vẫn xem/xóa được ở trang quản trị.
           </p>
         </form>
-      </div>
-
-      <!-- Chưa đăng nhập: mời đăng nhập trước khi bình luận -->
-      <div data-guest-only class="bg-slate-100 rounded-2xl p-5 text-sm text-slate-600">
-        Vui lòng
-        <a href="login.html" class="text-indigo-600 font-semibold hover:underline">đăng nhập</a>
-        để gửi bình luận.
       </div>
     </section>
 
@@ -73,9 +68,22 @@
   </footer>
 
   <script type="module">
-    import { blogs } from "./js/data.js";
+    import { blogs as seedBlogs } from "./js/data.js";
     import { getApprovedComments, addComment } from "./js/blogComments.js";
     import { getCurrentCustomer, renderAuthState } from "./js/customerAuth.js";
+
+    // Ưu tiên blogs trong LocalStorage (Admin có thể đã sửa), fallback seed
+    function loadBlogs() {
+      try {
+        const raw = localStorage.getItem("ai_training_blogs");
+        if (raw) {
+          const local = JSON.parse(raw);
+          if (Array.isArray(local) && local.length) return local;
+        }
+      } catch {}
+      return seedBlogs;
+    }
+    const blogs = loadBlogs();
 
     // Lấy id bài viết từ query string ?id=...
     const params = new URLSearchParams(window.location.search);
@@ -137,36 +145,48 @@
       `).join("");
     }
 
-    // Hiện/ẩn nút Đăng Nhập vs form bình luận theo trạng thái đăng nhập
+    // Hiện/ẩn phần nav đăng nhập
     renderAuthState();
 
+    // Prefill tên nếu đã đăng nhập
+    const customer = getCurrentCustomer();
+    const authorInput = document.getElementById("commentAuthor");
+    if (customer && authorInput) {
+      authorInput.value = customer.name;
+      authorInput.readOnly = true;
+      authorInput.classList.add("bg-slate-50");
+    }
+
     const form = document.getElementById("commentForm");
-    if (form) {
+    if (form && blog) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
 
-        const customer = getCurrentCustomer();
-        if (!customer) {
-          // Phòng hờ: nếu vì lý do gì đó form vẫn lộ ra dù chưa đăng nhập
-          window.location.href = "login.html";
-          return;
-        }
-
         const textarea = document.getElementById("commentContent");
         const content = textarea.value.trim();
+        const author = (document.getElementById("commentAuthor")?.value || "").trim()
+          || (getCurrentCustomer()?.name)
+          || "Khách";
+
         if (!content) return;
+        if (!author) {
+          alert("Vui lòng nhập tên của bạn.");
+          return;
+        }
 
         addComment({
           blogId,
           blogTitle: blog.title,
-          author: customer.name,
+          author,
           content
         });
 
         textarea.value = "";
         renderComments();
-        alert("Cảm ơn bạn! Bình luận đã được gửi và đang chờ Admin duyệt.");
+        alert("Cảm ơn bạn! Bình luận đã được đăng.");
       });
+    } else if (form && !blog) {
+      form.parentElement?.classList.add("hidden");
     }
 
     if (window.lucide) window.lucide.createIcons();

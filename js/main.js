@@ -1,136 +1,78 @@
-import { courses as defaultCourses } from './data.js';
-import { createProductCardHTML } from './components.js';
-import { addToCart, updateCartBadge } from './shop-ui.js';
+/*****************************************************************
+ * js/main.js — Logic trang chủ (index.html) & products.html
+ *****************************************************************/
 
-const STORAGE_KEY = 'ai_training_courses';
+import { getCourses } from "./shop.js";
+import { createProductCardHTML } from "./components.js";
+import { addToCart, updateCartBadge } from "./shop.js";
+import { renderAuthState } from "./customerAuth.js";
 
-function mergeCourses(localCourses) {
-  if (!Array.isArray(localCourses)) {
-    return [...defaultCourses];
+function renderCourses(list) {
+  const grid = document.getElementById("product-grid");
+  const empty = document.getElementById("product-empty");
+  if (!grid) return;
+
+  if (!list || list.length === 0) {
+    grid.innerHTML = "";
+    if (empty) empty.classList.remove("hidden");
+    return;
   }
 
-  const courseMap = new Map();
-  defaultCourses.forEach((course) => courseMap.set(course.id, { ...course }));
-  localCourses.forEach((course) => {
-    if (!course || typeof course.id !== 'number') return;
-    courseMap.set(course.id, { ...course });
-  });
+  if (empty) empty.classList.add("hidden");
+  grid.innerHTML = list.map(createProductCardHTML).join("");
 
-  return [...courseMap.values()];
-}
-
-function loadCourses() {
-  const storedData = localStorage.getItem(STORAGE_KEY);
-  if (!storedData) {
-    return defaultCourses;
-  }
-
-  try {
-    const parsed = JSON.parse(storedData);
-    return mergeCourses(parsed);
-  } catch (error) {
-    return defaultCourses;
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const productContainer = document.getElementById('product-grid');
-  const emptyState = document.getElementById('product-empty');
-  const searchInput = document.getElementById('course-search');
-  const sortSelect = document.getElementById('sort-select');
-  const courses = loadCourses();
-
-  /*
-   * renderCourses(list)
-   * ---------------------------------------------------------
-   * Vẽ lại lưới khóa học từ 1 mảng courses cho trước.
-   * Tách thành hàm riêng để vừa dùng lúc load trang, vừa dùng
-   * lại mỗi khi người dùng gõ vào ô tìm kiếm.
-   */
-  function renderCourses(list) {
-    if (!productContainer) return;
-
-    if (list.length === 0) {
-      productContainer.innerHTML = '';
-      if (emptyState) emptyState.classList.remove('hidden');
-      return;
-    }
-
-    if (emptyState) emptyState.classList.add('hidden');
-    productContainer.innerHTML = list.map(course => createProductCardHTML(course)).join('');
-
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
-  }
-
-  function applySort(list, sortKey) {
-    if (!sortKey) return list;
-    const copy = [...list];
-    switch (sortKey) {
-      case 'price_asc':
-        return copy.sort((a,b) => a.price - b.price);
-      case 'price_desc':
-        return copy.sort((a,b) => b.price - a.price);
-      case 'popularity_desc':
-        return copy.sort((a,b) => (b.popularity || 0) - (a.popularity || 0));
-      case 'popularity_asc':
-        return copy.sort((a,b) => (a.popularity || 0) - (b.popularity || 0));
-      default:
-        return list;
-    }
-  }
-
-  /*
-   * filterCourses(keyword)
-   * ---------------------------------------------------------
-   * Tìm kiếm khóa học theo tên (title), mô tả (description) và
-   * danh mục (category) — không phân biệt hoa/thường, so khớp
-   * kiểu "includes" nên không cần gõ trùng khớp tuyệt đối.
-   */
-  function filterCourses(keyword) {
-    const kw = keyword.trim().toLowerCase();
-
-    if (kw === '') return courses;
-
-    return courses.filter((course) => {
-      return (
-        course.title.toLowerCase().includes(kw) ||
-        course.description.toLowerCase().includes(kw) ||
-        course.category.toLowerCase().includes(kw)
-      );
-    });
-  }
-
-  if (productContainer) {
-    renderCourses(courses);
-
-    productContainer.addEventListener('click', (e) => {
-      const btn = e.target.closest('.btn-add-cart');
-      if (btn) {
-        const courseId = btn.getAttribute('data-id');
-        addToCart(courseId);
+  // Gắn sự kiện Add to cart
+  grid.querySelectorAll(".btn-add-cart").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const id = Number(btn.dataset.id);
+      const result = addToCart(id);
+      if (result.success) {
+        btn.classList.add("bg-indigo-600", "text-white");
+        setTimeout(() => btn.classList.remove("bg-indigo-600", "text-white"), 600);
       }
     });
-  }
+  });
 
-  // Lọc lại danh sách mỗi khi người dùng gõ vào ô tìm kiếm.
-  // Dùng sự kiện "input" (không phải "keyup") để bắt được cả
-  // paste/xóa bằng chuột, gõ tới đâu lọc tới đó.
-    if (searchInput) {
-    const doFilterAndSort = () => {
-      const filtered = filterCourses(searchInput.value);
-      const sorted = sortSelect ? applySort(filtered, sortSelect.value) : filtered;
-      renderCourses(sorted);
-    };
+  // Refresh icons Lucide
+  if (window.lucide) lucide.createIcons();
+}
 
-    searchInput.addEventListener('input', doFilterAndSort);
+export function filterCourses(keyword = "") {
+  const q = keyword.trim().toLowerCase();
+  const all = getCourses();
+  if (!q) return renderCourses(all);
 
-    if (sortSelect) {
-      sortSelect.addEventListener('change', doFilterAndSort);
-    }
-  }
+  const filtered = all.filter(
+    (c) =>
+      c.title.toLowerCase().includes(q) ||
+      c.description.toLowerCase().includes(q) ||
+      (c.category || "").toLowerCase().includes(q)
+  );
+  renderCourses(filtered);
+}
 
-  // Cập nhật số trên icon giỏ hàng theo đúng khách đang đăng nhập
+function init() {
+  renderAuthState();
   updateCartBadge();
-});
+
+  // Render khóa học
+  filterCourses("");
+
+  // Ô tìm kiếm
+  const searchInput = document.getElementById("course-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", () => filterCourses(searchInput.value));
+  }
+
+  // Mobile menu
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  const mobileMenu = document.getElementById("mobile-menu");
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
+  }
+
+  if (window.lucide) lucide.createIcons();
+}
+
+document.addEventListener("DOMContentLoaded", init);

@@ -12,6 +12,8 @@
 import { users } from "../../js/data.js";
 
 const STORAGE_KEY = "ai_training_users";
+const USERS_DATA_VERSION = "2026-08-15-v1";
+const USERS_VERSION_KEY = "ai_training_users_version";
 
 let editId = null;
 
@@ -37,16 +39,33 @@ function saveToLocalStorage() {
 }
 
 function loadFromLocalStorage() {
+    const ver = localStorage.getItem(USERS_VERSION_KEY);
+    if (ver !== USERS_DATA_VERSION) {
+        // Seed mới từ data.js
+        saveToLocalStorage();
+        localStorage.setItem(USERS_VERSION_KEY, USERS_DATA_VERSION);
+        return;
+    }
+
     const data = localStorage.getItem(STORAGE_KEY);
 
     if (!data) {
         saveToLocalStorage();
+        localStorage.setItem(USERS_VERSION_KEY, USERS_DATA_VERSION);
         return;
     }
 
-    const localUsers = JSON.parse(data);
-    users.length = 0;
-    users.push(...localUsers);
+    try {
+        const localUsers = JSON.parse(data);
+        if (!Array.isArray(localUsers) || localUsers.length === 0) {
+            saveToLocalStorage();
+            return;
+        }
+        users.length = 0;
+        users.push(...localUsers);
+    } catch {
+        saveToLocalStorage();
+    }
 }
 
 /* ===========================================================

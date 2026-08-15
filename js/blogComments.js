@@ -71,7 +71,9 @@ export function addComment({ blogId, blogTitle, author, content }) {
         author,
         content: content.trim(),
         createdAt: new Date().toLocaleDateString("vi-VN"),
-        status: "pending"
+        // DEMO: "approved" để học viên thấy bình luận ngay sau khi gửi.
+        // PRODUCTION: đổi thành "pending" và bắt buộc Admin duyệt ở admin/comments.html.
+        status: "approved"
     };
 
     all.push(newComment);

@@ -79,9 +79,8 @@
 
   <script type="module">
     import { formatPrice } from "./js/components.js";
-    import { getCurrentCustomer } from "./js/customerAuth.js";
-    import { getCartItems, getCartTotal, removeFromCart } from "./js/shop.js";
-    import { updateCartBadge } from "./js/shop-ui.js";
+    import { getCurrentCustomer, renderAuthState } from "./js/customerAuth.js";
+    import { getCartDetails, removeFromCart, updateCartBadge } from "./js/shop.js";
 
     const guestState = document.getElementById("guest-state");
     const emptyState = document.getElementById("empty-state");
@@ -89,31 +88,31 @@
     const cartItemsEl = document.getElementById("cart-items");
     const cartTotalEl = document.getElementById("cart-total");
 
-    const customer = getCurrentCustomer();
+    renderAuthState();
 
     function render() {
-      // Chưa đăng nhập -> chỉ hiện lời mời đăng nhập, không lộ giỏ hàng
+      const customer = getCurrentCustomer();
       if (!customer) {
-        guestState.classList.remove("hidden");
-        emptyState.classList.add("hidden");
-        cartState.classList.add("hidden");
+        guestState?.classList.remove("hidden");
+        emptyState?.classList.add("hidden");
+        cartState?.classList.add("hidden");
         return;
       }
 
-      const items = getCartItems(customer.id);
+      const { items, total } = getCartDetails();
 
       if (items.length === 0) {
-        guestState.classList.add("hidden");
-        emptyState.classList.remove("hidden");
-        cartState.classList.add("hidden");
+        guestState?.classList.add("hidden");
+        emptyState?.classList.remove("hidden");
+        cartState?.classList.add("hidden");
         return;
       }
 
-      guestState.classList.add("hidden");
-      emptyState.classList.add("hidden");
-      cartState.classList.remove("hidden");
+      guestState?.classList.add("hidden");
+      emptyState?.classList.add("hidden");
+      cartState?.classList.remove("hidden");
 
-      cartItemsEl.innerHTML = items.map((course) => `
+      cartItemsEl.innerHTML = items.map(({ course }) => `
         <div class="flex items-center gap-4 p-5">
           <img src="${course.image}" alt="${course.title}" class="w-24 h-16 object-cover rounded-xl flex-shrink-0" />
           <div class="flex-grow min-w-0">
@@ -127,21 +126,18 @@
         </div>
       `).join("");
 
-      cartTotalEl.textContent = formatPrice(getCartTotal(customer.id));
+      if (cartTotalEl) cartTotalEl.textContent = formatPrice(total);
     }
 
-    cartItemsEl.addEventListener("click", (e) => {
+    cartItemsEl?.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-remove");
       if (!btn) return;
-
-      removeFromCart(customer.id, Number(btn.dataset.id));
+      removeFromCart(Number(btn.dataset.id));
       render();
-      updateCartBadge();
     });
 
     render();
     updateCartBadge();
-
     if (window.lucide) window.lucide.createIcons();
   </script>
 </body>

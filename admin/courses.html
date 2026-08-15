@@ -178,7 +178,8 @@
                             <th>Tên khóa học</th>
                             <th>Giá</th>
                             <th>Danh mục</th>
-                            <th width="160">Thao tác</th>
+                            <th>Trạng thái</th>
+                            <th width="240">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="courseTableBody">
@@ -221,7 +222,36 @@
                         <input id="category" class="form-control" type="text">
                     </div>
 
-                    <div class="col-12 mb-3">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Trạng thái bán</label>
+                        <select id="status" class="form-select">
+                            <option value="active">Đang bán</option>
+                            <option value="hidden">Ẩn (không bán)</option>
+                        </select>
+                        <div class="form-text">Chỉ khóa học <strong>Đang bán</strong> mới hiện trên trang bán công khai.</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Cấp độ</label>
+                        <select id="level" class="form-select">
+                            <option value="Cơ bản">Cơ bản</option>
+                            <option value="Trung cấp">Trung cấp</option>
+                            <option value="Nâng cao">Nâng cao</option>
+                            <option value="Cơ bản - Nâng cao">Cơ bản - Nâng cao</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Số bài học</label>
+                        <input id="lessons" class="form-control" type="number" min="1" value="3">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thời lượng</label>
+                        <input id="duration" class="form-control" type="text" placeholder="VD: 12 giờ">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
                         <label class="form-label">Link ảnh</label>
                         <input id="image" class="form-control" type="text">
                     </div>

@@ -65,11 +65,24 @@ const qrImage = document.getElementById("qrImage");
 const qrPreview = document.getElementById("qrPreview");
 const btnSaveQr = document.getElementById("btnSaveQr");
 
+/*
+ * Mặc định QR ngân hàng cá nhân — ĐỒNG BỘ với checkout.html (PERSONAL_BANK_QR).
+ * Thành viên nhóm đổi STK/tên tại đây VÀ trong checkout.html cho khớp nhau.
+ */
+const DEFAULT_PERSONAL_QR = {
+    bank: "MB Bank (MBBank)",
+    owner: "PHAN THE BAC",
+    account: "0563663591",
+    image: "https://img.vietqr.io/image/MB-0563663591-compact.png"
+};
+
 function loadQr() {
     const data = localStorage.getItem(QR_KEY);
-    if (!data) return;
-
-    const qr = JSON.parse(data);
+    // Chưa cấu hình bao giờ → seed mặc định ngân hàng cá nhân
+    const qr = data ? JSON.parse(data) : DEFAULT_PERSONAL_QR;
+    if (!data) {
+        localStorage.setItem(QR_KEY, JSON.stringify(DEFAULT_PERSONAL_QR));
+    }
 
     qrBank.value = qr.bank || "";
     qrOwner.value = qr.owner || "";

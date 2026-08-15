@@ -93,8 +93,7 @@
   <script type="module">
     import { formatPrice } from "./js/components.js";
     import { getCurrentCustomer } from "./js/customerAuth.js";
-    import { getCartItems, getCartTotal, checkout } from "./js/shop.js";
-    import { updateCartBadge } from "./js/shop-ui.js";
+    import { getCartDetails, checkout, updateCartBadge } from "./js/shop.js";
 
     const invalidState = document.getElementById("invalid-state");
     const invalidMessage = document.getElementById("invalid-message");
@@ -104,56 +103,80 @@
     const customer = getCurrentCustomer();
 
     function showInvalid(message) {
-      invalidMessage.textContent = message;
-      invalidState.classList.remove("hidden");
+      if (invalidMessage) invalidMessage.textContent = message;
+      invalidState?.classList.remove("hidden");
     }
 
     if (!customer) {
       showInvalid("Bạn cần đăng nhập trước khi thanh toán.");
     } else {
-      const items = getCartItems(customer.id);
+      const { items, total } = getCartDetails();
 
       if (items.length === 0) {
         showInvalid("Giỏ hàng của bạn đang trống.");
       } else {
-        checkoutState.classList.remove("hidden");
+        checkoutState?.classList.remove("hidden");
 
-        // Tóm tắt đơn hàng
-        document.getElementById("order-items").innerHTML = items.map((c) => `
+        document.getElementById("order-items").innerHTML = items.map(({ course }) => `
           <div class="flex items-center justify-between text-sm">
-            <span class="text-slate-600 line-clamp-1 pr-3">${c.title}</span>
-            <span class="font-semibold text-slate-800 flex-shrink-0">${formatPrice(c.price)}</span>
+            <span class="text-slate-600 line-clamp-1 pr-3">${course.title}</span>
+            <span class="font-semibold text-slate-800 flex-shrink-0">${formatPrice(course.price)}</span>
           </div>
         `).join("");
 
-        document.getElementById("order-total").textContent = formatPrice(getCartTotal(customer.id));
+        document.getElementById("order-total").textContent = formatPrice(total);
 
-        // Lấy cấu hình QR do Admin thiết lập ở admin/settings.html
-        // (LocalStorage key "ai_training_settings_qr")
-        const qrData = localStorage.getItem("ai_training_settings_qr");
-        if (qrData) {
-          const qr = JSON.parse(qrData);
-          document.getElementById("qr-image").src = qr.image || "https://placehold.co/240x240?text=QR";
-          document.getElementById("qr-info").innerHTML = `
-            <p><strong>${qr.bank || "—"}</strong></p>
-            <p>Chủ TK: ${qr.owner || "—"}</p>
-            <p>Số TK: ${qr.account || "—"}</p>
-          `;
-        } else {
-          document.getElementById("qr-info").innerHTML = `
-            <p class="text-amber-600">Admin chưa cấu hình QR thanh toán.</p>
+        /*
+         * ============================================================
+         * QR THANH TOÁN — HARDCODE NGÂN HÀNG CÁ NHÂN
+         * ------------------------------------------------------------
+         * Thành viên nhóm: muốn đổi STK / tên / ngân hàng thì SỬA
+         * object PERSONAL_BANK_QR bên dưới (không phụ thuộc Admin settings).
+         *
+         * Đây là DEMO Frontend. Khi lên Backend thật cần cổng thanh toán
+         * (VNPay/Momo/SePay...) và đối soát giao dịch tự động.
+         * ============================================================
+         */
+        /*
+         * THÔNG TIN NHẬN TIỀN (cứng trong code — đổi tại đây nếu cần)
+         * Ngân hàng: MB Bank | STK: 0563663591 | Chủ TK: PHAN THE BAC
+         */
+        const PERSONAL_BANK_QR = {
+          bank: "MB Bank (MBBank)",
+          owner: "PHAN THE BAC",
+          account: "0563663591",
+          image: "https://img.vietqr.io/image/MB-0563663591-compact.png"
+        };
+
+        const qrImg = document.getElementById("qr-image");
+        if (qrImg) qrImg.src = PERSONAL_BANK_QR.image;
+        const qrInfo = document.getElementById("qr-info");
+        if (qrInfo) {
+          qrInfo.innerHTML = `
+            <p class="font-semibold text-slate-800">${PERSONAL_BANK_QR.bank}</p>
+            <p>Chủ TK: <strong>${PERSONAL_BANK_QR.owner}</strong></p>
+            <p>Số TK: <strong class="text-indigo-700 tracking-wide">${PERSONAL_BANK_QR.account}</strong></p>
+            <p class="text-xs text-slate-400 mt-2">Nội dung CK: <em>AI TRAINING + SĐT của bạn</em></p>
           `;
         }
 
-        document.getElementById("btnConfirmPaid").addEventListener("click", () => {
-          const order = checkout(customer.id, customer.name);
-          if (!order) return;
-
-          checkoutState.classList.add("hidden");
-          successState.classList.remove("hidden");
+        document.getElementById("btnConfirmPaid")?.addEventListener("click", () => {
+          const result = checkout();
+          if (!result.success) {
+            alert(result.message);
+            if (result.needLogin) window.location.href = "login.html?redirect=checkout.html";
+            return;
+          }
+          // Sau thanh toán: hiện success + hướng user vào học ngay
+          checkoutState?.classList.add("hidden");
+          successState?.classList.remove("hidden");
           updateCartBadge();
-
           if (window.lucide) window.lucide.createIcons();
+
+          // Tự chuyển sang "Khóa học của tôi" sau 2 giây để user xem được video
+          setTimeout(() => {
+            window.location.href = "my-courses.html";
+          }, 2000);
         });
       }
     }
